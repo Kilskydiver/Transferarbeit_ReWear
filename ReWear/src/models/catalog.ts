@@ -4,6 +4,7 @@ import type {
   ColorKey,
   Condition,
   Department,
+  PurchaseStatus,
   ReservationStatus,
   Usage,
 } from './types';
@@ -83,6 +84,14 @@ export const RESERVATION_STATUS: Record<ReservationStatus, string> = {
   open: 'Offen',
   confirmed: 'Bestätigt',
   rejected: 'Abgelehnt',
+};
+
+export const PURCHASE_STATUS: Record<PurchaseStatus, string> = {
+  open: 'Angefragt',
+  confirmed: 'Bestätigt',
+  purchased: 'Gekauft',
+  rejected: 'Abgelehnt',
+  gone: 'Nicht mehr verfügbar',
 };
 
 const CLOTHING_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];

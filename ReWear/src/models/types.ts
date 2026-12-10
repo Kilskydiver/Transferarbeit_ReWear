@@ -67,6 +67,30 @@ export interface ReservationWithArticle extends Reservation {
 
 export type ReservationInput = Pick<Reservation, 'articleId' | 'buyerName' | 'buyerContact' | 'message'>;
 
+/** Sicht des Käufers auf eine eigene Reservation. */
+export type PurchaseStatus = 'open' | 'confirmed' | 'purchased' | 'rejected' | 'gone';
+
+/** Eintrag in «Meine Einkäufe» – liegt nur auf dem Gerät des Käufers. */
+export interface MyReservation {
+  reservationId: string;
+  articleId: string;
+  articleTitle: string;
+  articlePrice: number;
+  category: Category;
+  color: ColorKey;
+  createdAt: string;
+}
+
+export interface MyReservationWithStatus extends MyReservation {
+  status: PurchaseStatus;
+  imageUrl: string | null;
+}
+
+export interface SellerContact {
+  displayName: string;
+  email: string;
+}
+
 export interface ArticleFilters {
   conditions: Condition[];
   sizes: string[];

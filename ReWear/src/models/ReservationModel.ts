@@ -2,7 +2,7 @@ import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { requireSeller } from './SellerModel';
-import type { Reservation, ReservationInput, ReservationWithArticle } from './types';
+import type { ArticleStatus, Reservation, ReservationInput, ReservationWithArticle } from './types';
 
 export class ReservationError extends Error {}
 
@@ -108,17 +108,74 @@ export async function reject(db: SQLiteDatabase, sellerId: string, id: string): 
     );
     if (!reservation) throw new ReservationError('Reservation nicht gefunden.');
     await db.runAsync("UPDATE reservations SET status = 'rejected' WHERE id = ?", id);
-    const active = await db.getFirstAsync<{ n: number }>(
-      "SELECT COUNT(*) AS n FROM reservations WHERE article_id = ? AND status IN ('open', 'confirmed')",
-      reservation.article_id
+    await releaseArticleIfFree(db, reservation.article_id);
+  });
+}
+
+/** Gibt den Artikel wieder frei, wenn keine offene oder bestätigte Reservation mehr besteht. */
+async function releaseArticleIfFree(db: SQLiteDatabase, articleId: string) {
+  const active = await db.getFirstAsync<{ n: number }>(
+    "SELECT COUNT(*) AS n FROM reservations WHERE article_id = ? AND status IN ('open', 'confirmed')",
+    articleId
+  );
+  if ((active?.n ?? 0) === 0) {
+    await db.runAsync(
+      "UPDATE articles SET status = 'available', updated_at = ? WHERE id = ? AND status = 'reserved'",
+      new Date().toISOString(),
+      articleId
     );
-    if ((active?.n ?? 0) === 0) {
-      await db.runAsync(
-        "UPDATE articles SET status = 'available', updated_at = ? WHERE id = ? AND status = 'reserved'",
-        new Date().toISOString(),
-        reservation.article_id
-      );
+  }
+}
+
+export interface BuyerReservationState {
+  status: Reservation['status'];
+  articleStatus: ArticleStatus;
+  imageUrl: string | null;
+}
+
+/** Käufer: aktueller Stand der eigenen Reservationen (IDs stammen aus dem lokalen Speicher). */
+export async function getStatesByIds(
+  db: SQLiteDatabase,
+  ids: string[]
+): Promise<Map<string, BuyerReservationState>> {
+  if (ids.length === 0) return new Map();
+  const rows = await db.getAllAsync<{
+    id: string;
+    status: Reservation['status'];
+    article_status: ArticleStatus;
+    article_image_url: string | null;
+  }>(
+    `SELECT r.id, r.status, a.status AS article_status,
+       (SELECT i.uri FROM article_images i WHERE i.article_id = a.id ORDER BY i.position LIMIT 1)
+         AS article_image_url
+     FROM reservations r JOIN articles a ON a.id = r.article_id
+     WHERE r.id IN (${ids.map(() => '?').join(', ')})`,
+    ids
+  );
+  return new Map(
+    rows.map((r) => [r.id, { status: r.status, articleStatus: r.article_status, imageUrl: r.article_image_url }])
+  );
+}
+
+/** Käufer: eigene Reservation stornieren. Die zufällige Reservations-ID dient als Berechtigung. */
+export async function cancelByBuyer(db: SQLiteDatabase, id: string): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    const row = await db.getFirstAsync<{
+      article_id: string;
+      status: Reservation['status'];
+      article_status: ArticleStatus;
+    }>(
+      `SELECT r.article_id, r.status, a.status AS article_status
+       FROM reservations r JOIN articles a ON a.id = r.article_id WHERE r.id = ?`,
+      id
+    );
+    if (!row) throw new ReservationError('Diese Reservation existiert nicht mehr.');
+    if (row.status === 'rejected') throw new ReservationError('Diese Reservation wurde bereits abgelehnt.');
+    if (row.article_status === 'sold') {
+      throw new ReservationError('Der Artikel ist bereits verkauft, die Reservation kann nicht mehr storniert werden.');
     }
+    await db.runAsync('DELETE FROM reservations WHERE id = ?', id);
+    await releaseArticleIfFree(db, row.article_id);
   });
 }
 

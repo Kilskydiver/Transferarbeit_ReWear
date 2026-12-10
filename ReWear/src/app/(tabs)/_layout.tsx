@@ -31,6 +31,7 @@ export default function TabLayout() {
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: tabIcon('home') }} />
       <Tabs.Screen name="search" options={{ title: 'Suche', tabBarIcon: tabIcon('search') }} />
       <Tabs.Screen name="favorites" options={{ title: 'Favoriten', tabBarIcon: tabIcon('heart') }} />
+      <Tabs.Screen name="purchases" options={{ title: 'Einkäufe', tabBarIcon: tabIcon('bag') }} />
       <Tabs.Screen
         name="add"
         options={{

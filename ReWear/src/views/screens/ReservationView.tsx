@@ -44,6 +44,7 @@ export function ReservationView(c: ReservationViewProps) {
           </AppText>
           <View style={styles.successAction}>
             <PrimaryButton label="Weiter stöbern" onPress={c.done} />
+            <PrimaryButton label="Meine Einkäufe" icon="bag" variant="secondary" onPress={c.openPurchases} />
           </View>
         </View>
       </Screen>
@@ -123,6 +124,6 @@ const styles = StyleSheet.create({
   privacy: { flexDirection: 'row', gap: Spacing.two, padding: Spacing.three, borderRadius: Radius.md },
   success: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.four, gap: Spacing.three },
   successIcon: { width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center' },
-  successAction: { alignSelf: 'stretch', marginTop: Spacing.three },
+  successAction: { alignSelf: 'stretch', marginTop: Spacing.three, gap: Spacing.two },
   center: { textAlign: 'center' },
 });

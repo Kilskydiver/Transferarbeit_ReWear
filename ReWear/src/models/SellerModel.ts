@@ -2,7 +2,7 @@ import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import Storage from 'expo-sqlite/kv-store';
 
-import type { Seller } from './types';
+import type { Seller, SellerContact } from './types';
 
 const SESSION_KEY = 'rewear.session.sellerId';
 
@@ -67,6 +67,14 @@ export async function restoreSession(db: SQLiteDatabase): Promise<Seller | null>
     return null;
   }
   return toSeller(row);
+}
+
+/** Öffentliche Kontaktdaten des Verkäufers für Käufer-Anfragen. */
+export async function getPublicContact(db: SQLiteDatabase): Promise<SellerContact | null> {
+  const row = await db.getFirstAsync<{ display_name: string; email: string }>(
+    'SELECT display_name, email FROM sellers ORDER BY created_at LIMIT 1'
+  );
+  return row ? { displayName: row.display_name, email: row.email } : null;
 }
 
 /** Prüft, ob die Aktion von einem gültigen Verkäufer ausgeführt wird (ersetzt später Backend-Regeln). */

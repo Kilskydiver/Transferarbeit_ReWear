@@ -22,6 +22,7 @@ const ICONS = {
   logout: { ios: 'rectangle.portrait.and.arrow.right', android: 'logout' },
   tag: { ios: 'tag', android: 'sell' },
   bag: { ios: 'bag', android: 'shopping_bag' },
+  mail: { ios: 'envelope', android: 'mail' },
   clothing: { ios: 'tshirt', android: 'checkroom' },
   shoes: { ios: 'shoeprints.fill', android: 'steps' },
   accessories: { ios: 'handbag', android: 'shopping_bag' },

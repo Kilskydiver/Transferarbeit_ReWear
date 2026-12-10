@@ -3,6 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 
 import * as ArticleModel from '@/models/ArticleModel';
+import * as MyReservationsModel from '@/models/MyReservationsModel';
 import * as ReservationModel from '@/models/ReservationModel';
 import type { Article } from '@/models/types';
 import {
@@ -36,15 +37,26 @@ export function useReservationController(articleId: string) {
     const validation = validateReservation(values);
     setErrors(validation);
     if (hasErrors(validation)) return;
+    const article = query.data;
+    if (!article) return;
 
     setSubmitting(true);
     setSubmitError(null);
     try {
-      await ReservationModel.create(db, {
+      const reservationId = await ReservationModel.create(db, {
         articleId,
         buyerName: values.buyerName.trim(),
         buyerContact: values.buyerContact.trim(),
         message: values.message.trim() || null,
+      });
+      await MyReservationsModel.add({
+        reservationId,
+        articleId,
+        articleTitle: article.title,
+        articlePrice: article.price,
+        category: article.category,
+        color: article.color,
+        createdAt: new Date().toISOString(),
       });
       setSuccess(true);
     } catch (e) {
@@ -67,5 +79,6 @@ export function useReservationController(articleId: string) {
     submitError,
     success,
     done: () => router.dismissTo('/'),
+    openPurchases: () => router.dismissTo('/purchases'),
   };
 }
