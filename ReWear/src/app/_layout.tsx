@@ -44,7 +44,14 @@ export default function RootLayout() {
                   contentStyle: { backgroundColor: theme.background },
                 }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen name="article/[id]/index" options={{ title: '', headerTransparent: true }} />
+                <Stack.Screen
+                  name="article/[id]/index"
+                  options={{
+                    title: '',
+                    headerTransparent: true,
+                    headerStyle: { backgroundColor: 'transparent' },
+                  }}
+                />
                 <Stack.Screen name="article/[id]/reserve" options={{ title: 'Reservieren' }} />
                 <Stack.Screen name="article/[id]/edit" options={{ title: 'Artikel bearbeiten' }} />
                 <Stack.Screen name="login" options={{ title: '', presentation: 'modal' }} />

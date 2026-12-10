@@ -147,6 +147,15 @@ export function ArticleFormView(c: ArticleFormViewProps) {
             placeholder="z. B. Nike"
             maxLength={40}
           />
+          <FormField
+            label="Material"
+            optional
+            value={c.values.material}
+            onChangeText={(t) => c.setText('material', t)}
+            error={c.errors.material}
+            placeholder="z. B. 80 % Wolle, 20 % Polyester"
+            maxLength={100}
+          />
 
           <OptionGroup
             label="Abteilung"

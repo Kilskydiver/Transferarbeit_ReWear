@@ -5,7 +5,7 @@ import { createPasswordHash } from './SellerModel';
 import type { Category, ColorKey, Condition, Department, Usage } from './types';
 
 export const DATABASE_NAME = 'rewear.db';
-const DATABASE_VERSION = 2;
+const DATABASE_VERSION = 3;
 
 // Demo-Zugang für den lokalen Prototyp (wird später durch Backend-Auth ersetzt).
 export const DEMO_SELLER = {
@@ -96,6 +96,12 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase) {
     currentVersion = 2;
   }
 
+  if (currentVersion === 2) {
+    await db.execAsync('ALTER TABLE articles ADD COLUMN material TEXT;');
+    await seedMaterials(db);
+    currentVersion = 3;
+  }
+
   await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
 }
 
@@ -108,6 +114,7 @@ type SeedArticle = {
   color: ColorKey;
   usage: Usage[];
   brand: string | null;
+  material: string | null;
   condition: Condition;
   price: number;
   description: string;
@@ -130,6 +137,7 @@ const SEED_ARTICLES: SeedArticle[] = [
     color: 'white',
     usage: ['all_year', 'sport'],
     brand: 'Nike',
+    material: 'Leder, Textil, Gummisohle',
     condition: 'like_new',
     price: 65,
     description: 'Kaum getragen, Originalkarton vorhanden.',
@@ -149,6 +157,7 @@ const SEED_ARTICLES: SeedArticle[] = [
     color: 'beige',
     usage: ['winter'],
     brand: 'COS',
+    material: '80 % Wolle, 20 % Polyamid',
     condition: 'good',
     price: 89,
     description: 'Zeitloser Mantel aus 80 % Wolle. Sehr warm, leicht tailliert.',
@@ -168,6 +177,7 @@ const SEED_ARTICLES: SeedArticle[] = [
     color: 'grey',
     usage: ['winter'],
     brand: 'Uniqlo',
+    material: '100 % Merinowolle',
     condition: 'like_new',
     price: 28,
     description: 'Feine Merinowolle, kratzt nicht.',
@@ -183,6 +193,7 @@ const SEED_ARTICLES: SeedArticle[] = [
     color: 'green',
     usage: ['summer'],
     brand: 'Zara',
+    material: '100 % Leinen',
     condition: 'good',
     price: 24,
     description: 'Luftiges Leinenkleid, knielang.',
@@ -206,6 +217,7 @@ const SEED_ARTICLES: SeedArticle[] = [
     color: 'brown',
     usage: ['winter', 'all_year'],
     brand: 'Dr. Martens',
+    material: 'Glattleder',
     condition: 'used',
     price: 70,
     description: 'Echtleder, leichte Gebrauchsspuren an der Spitze.',
@@ -225,6 +237,7 @@ const SEED_ARTICLES: SeedArticle[] = [
     color: 'yellow',
     usage: ['all_year'],
     brand: 'Name It',
+    material: '100 % Polyester, PU-beschichtet',
     condition: 'good',
     price: 18,
     description: 'Wasserdicht, mit Kapuze und Reflektoren.',
@@ -240,6 +253,7 @@ const SEED_ARTICLES: SeedArticle[] = [
     color: 'black',
     usage: ['sport'],
     brand: 'Adidas',
+    material: 'Primeknit-Textil, Gummisohle',
     condition: 'used',
     price: 45,
     description: 'Ca. 200 km gelaufen, Sohle noch gut.',
@@ -255,6 +269,7 @@ const SEED_ARTICLES: SeedArticle[] = [
     color: 'black',
     usage: ['all_year'],
     brand: null,
+    material: 'Rindsleder',
     condition: 'like_new',
     price: 55,
     description: 'Geräumiger Shopper mit Innenfach.',
@@ -273,6 +288,7 @@ const SEED_ARTICLES: SeedArticle[] = [
     color: 'blue',
     usage: ['all_year'],
     brand: "Levi's",
+    material: '99 % Baumwolle, 1 % Elasthan',
     condition: 'good',
     price: 32,
     description: '511 Slim, W32/L32.',
@@ -291,6 +307,7 @@ const SEED_ARTICLES: SeedArticle[] = [
     color: 'red',
     usage: ['winter'],
     brand: null,
+    material: '100 % Acryl',
     condition: 'new',
     price: 15,
     description: 'Ungetragen, Geschenk in falscher Grösse.',
@@ -309,6 +326,7 @@ const SEED_ARTICLES: SeedArticle[] = [
     color: 'black',
     usage: ['winter'],
     brand: 'The North Face',
+    material: 'Nylon, Daunenfüllung',
     condition: 'good',
     price: 120,
     description: 'Sehr warm, kleiner Fleck am Ärmel.',
@@ -325,6 +343,7 @@ const SEED_ARTICLES: SeedArticle[] = [
     color: 'brown',
     usage: ['summer'],
     brand: 'Birkenstock',
+    material: 'Birko-Flor, Kork-Fussbett',
     condition: 'used',
     price: 35,
     description: 'Fussbett gut eingelaufen.',
@@ -345,6 +364,7 @@ const SEED_ARTICLES: SeedArticle[] = [
     color: 'brown',
     usage: ['all_year'],
     brand: 'Tommy Hilfiger',
+    material: 'Leder, Metallschnalle',
     condition: 'good',
     price: 20,
     description: 'Länge 95 cm.',
@@ -415,6 +435,17 @@ async function seed(db: SQLiteDatabase) {
         now
       );
     }
+  }
+}
+
+/** Ergänzt das Material der Demo-Artikel (auch bei bestehenden Installationen). */
+async function seedMaterials(db: SQLiteDatabase) {
+  for (const a of SEED_ARTICLES) {
+    await db.runAsync(
+      'UPDATE articles SET material = ? WHERE title = ? AND material IS NULL',
+      a.material,
+      a.title
+    );
   }
 }
 

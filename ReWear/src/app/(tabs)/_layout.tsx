@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router/js-tabs';
 import type { ColorValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Fonts } from '@/constants/theme';
 import { useAuth } from '@/controllers/AuthController';
@@ -15,6 +16,7 @@ function tabIcon(name: IconName) {
 export default function TabLayout() {
   const theme = useTheme();
   const { seller } = useAuth();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -22,8 +24,9 @@ export default function TabLayout() {
         headerShown: false,
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.textMuted,
-        tabBarStyle: { backgroundColor: theme.surface, borderTopColor: theme.border },
-        tabBarLabelStyle: { fontFamily: Fonts.sans, fontSize: 11, fontWeight: '600' },
+        tabBarStyle: { backgroundColor: theme.surface, borderTopColor: theme.border, height: 60 + insets.bottom },
+        tabBarItemStyle: { paddingBottom: 6 , paddingTop: 0 },
+        tabBarLabelStyle: { fontFamily: Fonts.sans, fontSize: 11, lineHeight: 14, fontWeight: '600' },
       }}>
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: tabIcon('home') }} />
       <Tabs.Screen name="search" options={{ title: 'Suche', tabBarIcon: tabIcon('search') }} />
@@ -33,7 +36,6 @@ export default function TabLayout() {
         options={{
           title: 'Hinzufügen',
           tabBarIcon: tabIcon('add'),
-          // Nur Bedienung – der eigentliche Schutz liegt im Model (requireSeller).
           href: seller ? undefined : null,
         }}
       />

@@ -2,6 +2,7 @@ import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
 import type { useHomeController } from '@/controllers/useHomeController';
+import { GRID_GAP, GRID_PADDING, useProductGrid } from '@/hooks/use-product-grid';
 import { useTheme } from '@/hooks/use-theme';
 import { AppText } from '@/views/components/AppText';
 import { EmptyState } from '@/views/components/EmptyState';
@@ -15,12 +16,13 @@ type HomeViewProps = ReturnType<typeof useHomeController>;
 
 export function HomeView(c: HomeViewProps) {
   const theme = useTheme();
+  const grid = useProductGrid();
 
   const header = (
     <View style={styles.header}>
       <ScreenHeader
-        eyebrow="Second-Hand · Kleider & Schuhe"
         title="ReWear"
+        subtitle="Lokal & Ohne Gebühren"
         right={
           <IconButton
             icon="person"
@@ -31,10 +33,10 @@ export function HomeView(c: HomeViewProps) {
       />
       <View style={[styles.hero, { backgroundColor: theme.primary }]}>
         <AppText variant="caption" style={{ color: theme.onPrimary, opacity: 0.75 }}>
-          {c.isSeller ? `Willkommen zurück, ${c.sellerName}` : 'Fair · Lokal · Ohne Gebühren'}
+          {c.isSeller ? `Willkommen zurück, ${c.sellerName}` : 'Für dich entdeckt'}
         </AppText>
         <AppText variant="title" style={{ color: theme.onPrimary }}>
-          Gut erhaltene Lieblingsstücke – direkt aus meinem Kleiderschrank.
+          Gut erhaltene Lieblingsstücke direkt aus meinem Kleiderschrank.
         </AppText>
       </View>
       <View style={styles.sectionRow}>
@@ -55,9 +57,11 @@ export function HomeView(c: HomeViewProps) {
         <LoadingState />
       ) : (
         <FlatList
+          // FlatList unterstützt keinen Wechsel von numColumns ohne Neuaufbau.
+          key={`grid-${grid.columns}`}
           data={c.articles}
           keyExtractor={(a) => a.id}
-          numColumns={2}
+          numColumns={grid.columns}
           columnWrapperStyle={styles.column}
           contentContainerStyle={styles.list}
           ListHeaderComponent={header}
@@ -74,7 +78,7 @@ export function HomeView(c: HomeViewProps) {
             <RefreshControl refreshing={c.refreshing} onRefresh={c.refresh} tintColor={theme.primary} />
           }
           renderItem={({ item }) => (
-            <View style={styles.cell}>
+            <View style={[styles.cell, { maxWidth: grid.itemWidth }]}>
               <ProductTile
                 article={item}
                 isFavorite={c.isFavorite(item.id)}
@@ -90,10 +94,10 @@ export function HomeView(c: HomeViewProps) {
 }
 
 const styles = StyleSheet.create({
-  list: { paddingHorizontal: Spacing.four - 4, paddingBottom: Spacing.five, gap: Spacing.four },
+  list: { paddingHorizontal: GRID_PADDING, paddingBottom: Spacing.five, gap: Spacing.four },
   header: { gap: Spacing.four, paddingTop: Spacing.three },
   hero: { borderRadius: 24, padding: Spacing.four, gap: Spacing.two },
   sectionRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-  column: { gap: Spacing.three },
-  cell: { flex: 1, maxWidth: '50%' },
+  column: { gap: GRID_GAP },
+  cell: { flex: 1 },
 });

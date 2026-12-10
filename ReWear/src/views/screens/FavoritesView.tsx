@@ -2,6 +2,7 @@ import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
 import type { useFavoritesController } from '@/controllers/useFavoritesController';
+import { GRID_GAP, GRID_PADDING, useProductGrid } from '@/hooks/use-product-grid';
 import { useTheme } from '@/hooks/use-theme';
 import { EmptyState } from '@/views/components/EmptyState';
 import { ErrorMessage } from '@/views/components/ErrorMessage';
@@ -14,6 +15,7 @@ type FavoritesViewProps = ReturnType<typeof useFavoritesController>;
 
 export function FavoritesView(c: FavoritesViewProps) {
   const theme = useTheme();
+  const grid = useProductGrid();
   const count = c.articles.length;
 
   return (
@@ -22,9 +24,11 @@ export function FavoritesView(c: FavoritesViewProps) {
         <LoadingState />
       ) : (
         <FlatList
+          // FlatList unterstützt keinen Wechsel von numColumns ohne Neuaufbau.
+          key={`grid-${grid.columns}`}
           data={c.articles}
           keyExtractor={(a) => a.id}
-          numColumns={2}
+          numColumns={grid.columns}
           columnWrapperStyle={styles.column}
           contentContainerStyle={styles.list}
           ListHeaderComponent={
@@ -49,7 +53,7 @@ export function FavoritesView(c: FavoritesViewProps) {
             <RefreshControl refreshing={c.refreshing} onRefresh={c.refresh} tintColor={theme.primary} />
           }
           renderItem={({ item }) => (
-            <View style={styles.cell}>
+            <View style={[styles.cell, { maxWidth: grid.itemWidth }]}>
               <ProductTile
                 article={item}
                 isFavorite={c.isFavorite(item.id)}
@@ -66,8 +70,8 @@ export function FavoritesView(c: FavoritesViewProps) {
 }
 
 const styles = StyleSheet.create({
-  list: { paddingHorizontal: Spacing.four - 4, paddingBottom: Spacing.five, gap: Spacing.four },
+  list: { paddingHorizontal: GRID_PADDING, paddingBottom: Spacing.five, gap: Spacing.four },
   header: { gap: Spacing.three, paddingTop: Spacing.three },
-  column: { gap: Spacing.three },
-  cell: { flex: 1, maxWidth: '50%' },
+  column: { gap: GRID_GAP },
+  cell: { flex: 1 },
 });

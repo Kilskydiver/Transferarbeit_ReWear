@@ -6,6 +6,7 @@ export type ValidationErrors<K extends string> = Partial<Record<K, string>>;
 export interface ArticleFormValues {
   title: string;
   brand: string;
+  material: string;
   department?: Department;
   category?: Category;
   subcategory?: string;
@@ -30,6 +31,9 @@ export function validateArticle(v: ArticleFormValues): ValidationErrors<keyof Ar
   if (title.length < 3) errors.title = 'Bitte einen Titel mit mindestens 3 Zeichen eingeben.';
   else if (title.length > 80) errors.title = 'Der Titel darf höchstens 80 Zeichen lang sein.';
   if (v.brand.trim().length > 40) errors.brand = 'Die Marke darf höchstens 40 Zeichen lang sein.';
+  if (v.material.trim().length > 100) {
+    errors.material = 'Das Material darf höchstens 100 Zeichen lang sein.';
+  }
   if (!v.department) errors.department = 'Bitte eine Abteilung wählen.';
   if (!v.category) errors.category = 'Bitte eine Kategorie wählen.';
   if (!v.subcategory || !subcategoriesOf(v.category).includes(v.subcategory)) {

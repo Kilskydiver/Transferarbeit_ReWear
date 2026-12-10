@@ -24,17 +24,21 @@ export const CATEGORIES: { key: Category; label: string; subcategories: string[]
       'T-Shirts & Tops',
       'Hosen & Jeans',
       'Kleider & Röcke',
+      'Anzüge & Kostüme',
+      'Nachtwäsche & Pyjamas',
+      'Sportbekleidung',
+      'Bademode'
     ],
   },
   {
     key: 'shoes',
     label: 'Schuhe',
-    subcategories: ['Sneaker', 'Stiefel', 'Halbschuhe', 'Sandalen', 'Sportschuhe'],
+    subcategories: ['Sneaker', 'Stiefel', 'Halbschuhe', 'Sandalen', 'Sportschuhe','High Heels','Hausschuhe', 'Outdoor Schuhe', 'Business Schuhe'],
   },
   {
     key: 'accessories',
     label: 'Accessoires',
-    subcategories: ['Taschen', 'Mützen & Schals', 'Gürtel'],
+    subcategories: ['Taschen', 'Mützen & Schals', 'Gürtel', 'Uhren', 'Schmuck', 'Rucksäcke', 'Handschuhe', 'Sonnenbrillen'],
   },
 ];
 

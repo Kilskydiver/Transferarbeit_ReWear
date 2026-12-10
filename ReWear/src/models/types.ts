@@ -30,6 +30,7 @@ export interface Article {
   color: ColorKey;
   usage: Usage[];
   brand: string | null;
+  material: string | null;
   condition: Condition;
   price: number;
   description: string | null;

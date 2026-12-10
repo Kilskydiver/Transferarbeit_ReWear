@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
@@ -30,6 +30,7 @@ const STATUS_ORDER: ArticleStatus[] = ['available', 'reserved', 'sold'];
 export function ArticleDetailView(c: ArticleDetailViewProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const a = c.article;
 
   if (c.loading) return <LoadingState />;
@@ -58,8 +59,10 @@ export function ArticleDetailView(c: ArticleDetailViewProps) {
             images={a.images}
             category={a.category}
             color={a.color}
-            style={styles.image}
+            style={[styles.image, { maxHeight: Math.min(560, windowHeight * 0.65) }]}
             dimmed={a.status === 'sold'}
+            contain
+            imageStyle={styles.photo}
           />
           <View style={styles.favorite}>
             <FavoriteButton active={c.isFavorite} onPress={c.toggleFavorite} size={44} />
@@ -109,6 +112,7 @@ export function ArticleDetailView(c: ArticleDetailViewProps) {
             <DetailRow label="Farbe">
               <ColorChip color={a.color} />
             </DetailRow>
+            {a.material && <DetailRow label="Material" value={a.material} />}
             <DetailRow label="Zustand" value={labelOf.condition(a.condition)} />
             <DetailRow label="Verwendung" value={a.usage.map(labelOf.usage).join(', ')} last />
           </View>
@@ -266,7 +270,9 @@ function SellerAction({
 
 const styles = StyleSheet.create({
   padded: { padding: Spacing.four },
-  image: { width: '100%', aspectRatio: 4 / 4.4, maxHeight: 560 },
+  image: { width: '100%', aspectRatio: 4 / 4.4 },
+  // Unterkante frei lassen, damit das überlappende Sheet nichts vom Foto verdeckt.
+  photo: { bottom: Spacing.five },
   favorite: { position: 'absolute', right: Spacing.four, bottom: Spacing.five + Spacing.two },
   sheet: {
     marginTop: -Spacing.five,

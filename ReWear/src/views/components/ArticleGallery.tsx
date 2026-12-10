@@ -1,3 +1,4 @@
+import type { ImageStyle } from 'expo-image';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -12,16 +13,27 @@ interface ArticleGalleryProps {
   color: ColorKey;
   style?: StyleProp<ViewStyle>;
   dimmed?: boolean;
+  contain?: boolean;
+  imageStyle?: StyleProp<ImageStyle>;
 }
 
 /** Wischbare Fotogalerie mit Seitenindikator; ohne Fotos wird der Platzhalter gezeigt. */
-export function ArticleGallery({ images, category, color, style, dimmed }: ArticleGalleryProps) {
+export function ArticleGallery({ images, category, color, style, dimmed, contain, imageStyle }: ArticleGalleryProps) {
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
 
   if (images.length <= 1) {
     return (
-      <ArticleImage uri={images[0] ?? null} category={category} color={color} iconSize={72} style={style} dimmed={dimmed} />
+      <ArticleImage
+        uri={images[0] ?? null}
+        category={category}
+        color={color}
+        iconSize={72}
+        style={style}
+        dimmed={dimmed}
+        contain={contain}
+        imageStyle={imageStyle}
+      />
     );
   }
 
@@ -43,6 +55,8 @@ export function ArticleGallery({ images, category, color, style, dimmed }: Artic
             category={category}
             color={color}
             dimmed={dimmed}
+            contain={contain}
+            imageStyle={imageStyle}
             style={{ width, height: '100%' }}
           />
         ))}

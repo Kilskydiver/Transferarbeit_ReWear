@@ -23,6 +23,7 @@ type ArticleRow = {
   size: string;
   color: Article['color'];
   brand: string | null;
+  material: string | null;
   condition: Article['condition'];
   price: number;
   description: string | null;
@@ -53,6 +54,7 @@ function toArticle(row: ArticleRow): Article {
     color: row.color,
     usage: (row.usage_list ? row.usage_list.split(',') : []) as Usage[],
     brand: row.brand,
+    material: row.material,
     condition: row.condition,
     price: row.price,
     description: row.description,
@@ -264,9 +266,9 @@ export async function create(db: SQLiteDatabase, sellerId: string, input: Articl
   const now = new Date().toISOString();
   await db.withTransactionAsync(async () => {
     await db.runAsync(
-      `INSERT INTO articles (id, title, department, category, subcategory, size, color, brand,
+      `INSERT INTO articles (id, title, department, category, subcategory, size, color, brand, material,
          condition, price, description, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'available', ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'available', ?, ?)`,
       id,
       input.title,
       input.department,
@@ -275,6 +277,7 @@ export async function create(db: SQLiteDatabase, sellerId: string, input: Articl
       input.size,
       input.color,
       input.brand,
+      input.material,
       input.condition,
       input.price,
       input.description,
@@ -298,7 +301,7 @@ export async function update(
   await db.withTransactionAsync(async () => {
     await db.runAsync(
       `UPDATE articles SET title = ?, department = ?, category = ?, subcategory = ?, size = ?, color = ?,
-         brand = ?, condition = ?, price = ?, description = ?, updated_at = ?
+         brand = ?, material = ?, condition = ?, price = ?, description = ?, updated_at = ?
        WHERE id = ?`,
       input.title,
       input.department,
@@ -307,6 +310,7 @@ export async function update(
       input.size,
       input.color,
       input.brand,
+      input.material,
       input.condition,
       input.price,
       input.description,

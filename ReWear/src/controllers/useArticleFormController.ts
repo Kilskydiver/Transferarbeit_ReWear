@@ -22,6 +22,7 @@ import { errorMessage } from './useFocusedQuery';
 const EMPTY_FORM: ArticleFormValues = {
   title: '',
   brand: '',
+  material: '',
   department: undefined,
   category: undefined,
   subcategory: undefined,
@@ -36,7 +37,7 @@ const EMPTY_FORM: ArticleFormValues = {
 
 export const MAX_IMAGES = 6;
 
-type TextField = 'title' | 'brand' | 'price' | 'description';
+type TextField = 'title' | 'brand' | 'material' | 'price' | 'description';
 
 export function useArticleFormController(articleId?: string) {
   const db = useSQLiteContext();
@@ -61,6 +62,7 @@ export function useArticleFormController(articleId?: string) {
         setValues({
           title: a.title,
           brand: a.brand ?? '',
+          material: a.material ?? '',
           department: a.department,
           category: a.category,
           subcategory: a.subcategory,
@@ -159,6 +161,7 @@ export function useArticleFormController(articleId?: string) {
       const input: ArticleInput = {
         title: values.title.trim(),
         brand: values.brand.trim() || null,
+        material: values.material.trim() || null,
         department: values.department as Department,
         category: values.category as Category,
         subcategory: values.subcategory as string,
